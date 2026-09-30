@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Solar Vendor Visit Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#f5efe3;--card:#fffdf8;--ink:#1e2a22;--mut:#6d7568;--acc:#c8560a;--line:#e4dbc9;--ok:#2f7d4f;--warn:#a8711a;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d251f;--ink:#ece6d8;--mut:#98a294;--acc:#f0883e;--line:#2d382f;--ok:#5fbf85;--warn:#e3b04b;--bad:#ef7d72}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d251f;--ink:#ece6d8;--mut:#98a294;--acc:#f0883e;--line:#2d382f;--ok:#5fbf85;--warn:#e3b04b;--bad:#ef7d72}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+h1,.pin{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+header{padding:20px 16px 8px;max-width:980px;margin:auto}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.stat b{display:block;font:800 22px 'Bricolage Grotesque',sans-serif}.stat small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line)}
+.fi{max-width:980px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 90px;gap:8px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{cursor:pointer;font-weight:500}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:980px;margin:auto;padding:12px 16px 60px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px;margin:6px 0 10px;gap:8px;flex-wrap:wrap}
+.g{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer}
+.pin{font-size:18px;font-weight:700;min-width:82px}.gh .d{flex:1;color:var(--mut);font-size:12px}.gh .c{font-size:12px;text-align:right;min-width:70px}
+.gh .bar{width:60px}
+.v{border-top:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.v h3{margin:0;font-size:15px}.v .a{color:var(--mut);font-size:12px;margin:2px 0 6px}
+.lk a{display:inline-block;margin:0 6px 4px 0;padding:3px 9px;border:1px solid var(--line);border-radius:14px;color:var(--acc);text-decoration:none;font-size:12px}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--line);color:var(--mut);margin-left:6px}
+.f{display:grid;gap:6px}.f textarea{min-height:52px;resize:vertical;width:100%}.f .r{display:flex;gap:6px}.f select,.f input{flex:1;min-width:0}
+.s-Visited{border-left:4px solid var(--ok)}.s-Callback,.s-Scheduled{border-left:4px solid var(--warn)}.s-Not\ Interested,.s-Not\ Reachable{border-left:4px solid var(--bad)}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
+@media(max-width:680px){.fi{grid-template-columns:1fr 1fr}.fi input:first-child{grid-column:1/-1}.v{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.gh .bar{display:none}}
+</style></head><body>
+<div id="lock" style="position:fixed;inset:0;z-index:20;background:var(--bg);display:none;place-items:center;padding:20px"><div style="max-width:340px;width:100%;text-align:center"><h1>Solar Vendor <span>Visit Tracker</span></h1><p class="sub">Enter your access code to continue</p><input id="cd" type="password" placeholder="Access code" style="width:100%;margin:12px 0 8px" autocomplete="current-password"><button id="go" class="p" style="width:100%">Unlock</button><p id="er" style="color:var(--bad);min-height:20px"></p></div></div>
+<header><h1>Solar Vendor <span>Visit Tracker</span></h1><div class="sub">UP · Delhi · Haryana · Chandigarh · Punjab — grouped by pincode</div>
+<div class="stats"><div class="stat"><b id="sT">0</b><small>Vendors</small></div><div class="stat"><b id="sV">0</b><small>Visited</small></div><div class="stat"><b id="sP">0</b><small>Pending</small></div><div class="stat"><b id="sC">0%</b><small>Complete</small><div class="bar" style="margin-top:6px"><i id="sB" style="width:0"></i></div></div></div></header>
+<div class="filters"><div class="fi">
+<input id="q" placeholder="Search name, phone, pincode, address…" type="search">
+<select id="st"></select><select id="di"></select><select id="ss"></select>
+<input id="dy" type="number" min="1" placeholder="Day #"></div></div>
+<main><div class="meta"><span id="cnt"></span><span><span class="badge" id="sync"></span> Visits/day <input id="per" type="number" min="1" value="8" style="width:56px;padding:3px"> <button id="ex">Export CSV</button> <button id="lo">Lock</button></span></div><div id="list"></div></main>
+<script>
+let D=[];const ST=['Not Visited','Scheduled','Visited','Callback','Not Interested','Not Reachable'];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let rec={},per=ls.g('per',8),code=ls.g('code',''),dl=null,open=new Set(),lim=60;
+$('per').value=per;
+const R=id=>rec[id]||{s:'Not Visited'};
+const uniq=a=>[...new Set(a)];
+function opts(el,label,vals){el.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('')}
+opts($('ss'),'All statuses',ST);
+function fillDist(){const s=$('st').value;opts($('di'),'All districts',uniq(D.filter(r=>!s||r[1]==s).map(r=>r[2])))}fillDist();
+function filt(){const q=$('q').value.toLowerCase().trim(),s=$('st').value,d=$('di').value,ss=$('ss').value,dy=+$('dy').value;
+return D.filter(r=>(!s||r[1]==s)&&(!d||r[2]==d)&&(!ss||R(r[0]).s==ss)&&(!dy||Math.ceil(r[0]/per)==dy)&&(!q||(r[3]+' '+r[4]+' '+r[5]+' '+r[7]+' '+r[2]).toLowerCase().includes(q)))}
+function stats(){const v=D.filter(r=>R(r[0]).s=='Visited').length,t=D.length;$('sT').textContent=t;$('sV').textContent=v;$('sP').textContent=t-v;$('sC').textContent=Math.round(v/t*100)+'%';$('sB').style.width=(v/t*100)+'%'}
+function card(r){const x=R(r[0]),ph=r[5]!='-'?r[5]:'',q=encodeURIComponent(r[4]+' '+r[7]);
+return`<div class="v s-${x.s||'Not Visited'}" data-id="${r[0]}"><div><h3>${esc(r[4])}<span class="tag">#${r[0]} · Day ${Math.ceil(r[0]/per)}</span></h3><div class="a">${esc(r[7])}</div><div class="lk">${ph?`<a href="tel:${ph}">📞 ${ph}</a><a href="https://wa.me/91${ph.slice(-10)}" target="_blank">WhatsApp</a>`:''}${r[6]&&r[6]!='nan'?`<a href="mailto:${esc(r[6])}">Email</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Map</a></div></div>
+<div class="f"><div class="r"><select data-k="s">${ST.map(o=>`<option${o==x.s?' selected':''}>${o}</option>`).join('')}</select><input type="date" data-k="dt" value="${x.dt||''}"></div><textarea data-k="n" placeholder="Outcome / notes…">${esc(x.n||'')}</textarea></div></div>`}
+function render(){stats();const f=filt(),g=new Map();f.forEach(r=>{const k=r[1]+'|'+r[2]+'|'+r[3];if(!g.has(k))g.set(k,[]);g.get(k).push(r)});
+const auto=g.size<=3||f.length<=40;let h='',shown=0;
+for(const [k,rs] of g){if(shown++>=lim)break;const v=rs.filter(r=>R(r[0]).s=='Visited').length,o=auto||open.has(k);
+h+=`<div class="g"><div class="gh" data-k="${esc(k)}"><span class="pin">${rs[0][3]||'No pincode'}</span><span class="d">${esc(rs[0][2])} · ${esc(rs[0][1])}</span><span class="c">${v}/${rs.length} visited</span><div class="bar"><i style="width:${v/rs.length*100}%"></i></div></div>${o?rs.map(card).join(''):''}</div>`}
+if(g.size>lim)h+=`<button id="more" class="p" style="width:100%">Show more pincodes (${g.size-lim} left)</button>`;
+$('list').innerHTML=h||'<p>No vendors match.</p>';$('cnt').textContent=f.length+' vendors in '+g.size+' pincode groups'}
+$('list').addEventListener('click',e=>{if(e.target.id=='more'){lim+=60;return render()}const h=e.target.closest('.gh');if(h){const k=h.dataset.k;open.has(k)?open.delete(k):open.add(k);render()}});
+$('list').addEventListener('change',e=>{const c=e.target.closest('.v');if(!c||!e.target.dataset.k)return;const id=c.dataset.id,x={...R(id)};x[e.target.dataset.k]=e.target.value;
+if(x.s=='Visited'&&!x.dt)x.dt=new Date().toISOString().slice(0,10);save(id,x);if(e.target.dataset.k!='n')render()});
+async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',headers:{'x-access-code':code,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});if(r.status==401)throw new Error('bad_code');const j=await r.json();if(j.error)throw new Error(j.error);return j}
+function save(id,x){rec[id]=x;$('sync').textContent='Saving…';api('update',{id:+id,status:x.s||'Not Visited',dt:x.dt||null,notes:x.n||''}).then(()=>$('sync').textContent='● Saved to database').catch(()=>$('sync').textContent='⚠ Not saved – check connection')}
+['q','st','di','ss','dy'].forEach(i=>$(i).addEventListener('input',()=>{if(i=='st')fillDist();lim=60;render()}));
+$('per').addEventListener('change',()=>{per=Math.max(1,+$('per').value||8);ls.s('per',per);render()});
+$('ex').addEventListener('click',async()=>{const rows=[['Visit #','Day','State','District','Pincode','Vendor','Phone','Email','Address','Status','Visit Date','Notes']];
+D.forEach(r=>{const x=R(r[0]);rows.push([r[0],Math.ceil(r[0]/per),r[1],r[2],r[3],r[4],r[5],r[6],r[7],x.s,x.dt||'',x.n||''])});
+const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+if(dl){try{await dl.save({filename:'vendor_visit_tracker.csv',data:csv})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vendor_visit_tracker.csv';a.click()}});
+function apply(j){D=j.v;rec={};j.t.forEach(x=>rec[x[0]]={s:x[1],dt:x[2]||'',n:x[3]||''});const s=$('st').value,d=$('di').value;opts($('st'),'All states',uniq(D.map(r=>r[1])));$('st').value=s;fillDist();$('di').value=d;render()}
+async function load(){const j=await api('vendors');if(j.setup){$('list').innerHTML='<div class="g" style="padding:20px"><p>The database is empty. Click below once to create the tables and load the vendors.</p><button id="su" class="p">Set up database</button></div>';$('su').onclick=async()=>{$('su').textContent='Setting up…';try{await api('setup',{});await load()}catch(e){$('su').textContent='Failed: '+e.message}};return}
+apply(j);$('sync').textContent='● Synced'}
+async function enter(c){code=c;try{await load();ls.s('code',code);$('lock').style.display='none'}catch(e){$('lock').style.display='grid';$('er').textContent=e.message=='bad_code'?'Wrong code':'Error: '+e.message;if(e.message=='bad_code'){ls.s('code','')}}}
+$('go').onclick=()=>enter($('cd').value);$('cd').onkeydown=e=>{if(e.key=='Enter')enter($('cd').value)};
+$('lo').onclick=()=>{ls.s('code','');location.reload()};
+setInterval(()=>{const a=document.activeElement;if(code&&!document.hidden&&!(a&&a.closest&&a.closest('.v')))load().catch(()=>{})},30000);
+if(code)enter(code);else $('lock').style.display='grid';
+</script></body></html>
